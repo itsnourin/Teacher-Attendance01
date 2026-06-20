@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>দৈনিক শিক্ষক উপস্থিতি রিপোর্ট</title>
+    <!-- html2canvas library for image download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Noto Sans Bengali", "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #edf1f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: #174b6b;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 30px 30px 40px;
+        }
+
+        .section-title {
+            color: #174b6b;
+            font-size: 20px;
+            margin: 28px 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d9e5ea;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #1f3a4b;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #d6dee5;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: 0.25s;
+            background: #fafcfd;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2f7ca7;
+            box-shadow: 0 0 0 3px rgba(47, 124, 167, 0.15);
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 34px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #174b6b;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background: #0f3951;
+            transform: scale(1.01);
+        }
+
+        /* ---- REPORT PAGE (hidden by default) ---- */
+        .report-page {
+            display: none;
+            width: 100%;
+            max-width: 720px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 20px 30px 35px;
+            margin: 0 auto;
+        }
+
+        .report-page.active {
+            display: block;
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 2px dashed #b3c9d6;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .report-header h2 {
+            color: #174b6b;
+            font-size: 26px;
+        }
+
+        .report-header .sub {
+            color: #2d5773;
+            font-weight: 500;
+            font-size: 17px;
+        }
+
+        .report-school {
+            background: #e9f0f5;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .report-school span {
+            color: #0f2e40;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 22px;
+            font-size: 15px;
+        }
+
+        .report-table th,
+        .report-table td {
+            border: 1px solid #b9cfdb;
+            padding: 12px 10px;
+            text-align: left;
+        }
+
+        .report-table th {
+            background: #dce8ef;
+            color: #0f3347;
+            font-weight: 700;
+        }
+
+        .report-table td {
+            background: white;
+        }
+
+        .report-table .sub-detail {
+            padding-left: 26px;
+            font-size: 14px;
+            color: #1d445e;
+        }
+
+        .report-table .sub-detail i {
+            font-style: normal;
+            background: #f0f7fb;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .report-footer {
+            margin-top: 22px;
+            text-align: right;
+            font-size: 14px;
+            border-top: 1px solid #cfdfe9;
+            padding-top: 18px;
+            color: #1f4963;
+        }
+
+        .report-footer strong {
+            font-weight: 700;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group button {
+            flex: 1;
+            padding: 14px 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #174b6b;
+            color: white;
+            transition: 0.2s;
+            min-width: 120px;
+        }
+
+        .btn-group button:hover {
+            background: #0f3951;
+            transform: scale(1.01);
+        }
+
+        .btn-group .btn-back {
+            background: #5f7f93;
+        }
+
+        .btn-group .btn-back:hover {
+            background: #3f5f73;
+        }
+
+        .btn-group .btn-download {
+            background: #1f7a5c;
+        }
+
+        .btn-group .btn-download:hover {
+            background: #14634a;
+        }
+
+        /* responsive */
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+            .report-page {
+                padding: 16px;
+            }
+            .report-school {
+                flex-direction: column;
+                gap: 4px;
+            }
+            .btn-group button {
+                font-size: 15px;
+                padding: 12px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== FORM PAGE ====== -->
+    <div id="formPage" class="container">
+        <div class="header">
+            <h1>দৈনিক শিক্ষক উপস্থিতি রিপোর্ট</h1>
+            <p>বাংলাদেশ প্রাথমিক শিক্ষা অধিদপ্তর</p>
+        </div>
+        <div class="content">
+            <h3 class="section-title">বিদ্যালয়ের তথ্য</h3>
+
+            <label>বিদ্যালয়ের নাম</label>
+            <input type="text" id="schoolName" placeholder="আপনার বিদ্যালয়ের নাম লিখুন..." value=""> 
+
+            <label>তারিখ</label>
+            <input type="date" id="dateInput">
+
+            <h3 class="section-title">শিক্ষক তথ্য</h3>
+
+            <label>১. অনুমোদিত শিক্ষক পদ</label>
+            <input type="number" id="approved" value="6">
+
+            <label>২. কর্মরত শিক্ষক সংখ্যা</label>
+            <input type="number" id="working" value="6">
+
+            <label>৩. সকাল ০৯:০০ টায় উপস্থিত শিক্ষক</label>
+            <input type="number" id="present" value="0">
+
+            <h3 class="section-title">অনুপস্থিতির বিবরণ</h3>
+
+            <label>৪. অনুমোদিত অনুপস্থিত (বৈধভাবে বিদ্যালয়ের বাইরে)</label>
+            <input type="number" id="absent" value="0">
+
+            <label>ক) নৈমিত্তিক ছুটি থেকে থাকা শিক্ষক</label>
+            <input type="number" id="leaveCasual" value="0">
+
+            <label>খ) অনুমোদিত অন্যান্য ছুটি (মাতৃ, চিকিৎসা ইত্যাদি)</label>
+            <input type="number" id="leaveOther" value="0">
+
+            <label>গ) প্রমিশ্রণ, সাময়িক বরখাত বা অন্য ক্ষেত্রে সংযুক্ত</label>
+            <input type="number" id="leaveMisc" value="0">
+
+            <label>৫. বিনা অনুমতিতে অনুপস্থিত শিক্ষক</label>
+            <input type="number" id="unauthorized" value="0">
+
+            <button class="btn-submit" id="submitBtn">সাবমিট</button>
+        </div>
+    </div>
+
+    <!-- ====== REPORT PAGE ====== -->
+    <div id="reportPage" class="report-page">
+        <div id="reportContent">
+            <div class="report-header">
+                <h2>দৈনিক শিক্ষক উপস্থিতি ও ছুটি সংক্রান্ত প্রতিবেদন</h2>
+                <div class="sub">বাংলাদেশ প্রাথমিক শিক্ষা অধিদপ্তর</div> 
+            </div>
+
+            <div class="report-school">
+                <span><strong>বিদ্যালয়:</strong> <span id="repSchoolName">কোনো নাম পাওয়া যায়নি</span></span>
+                <span><strong>তারিখ:</strong> <span id="repDate">২০/০৬/২০২৬</span></span>
+            </div>
+
+            <table class="report-table">
+                <thead>
+                    <tr><th>ক্রমিক</th><th>বিবরণ / খাত</th><th>শিক্ষক সংখ্যা</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>১</td><td>অনুমোদিত শিক্ষক পদ</td><td id="repApproved">০৬ জন</td></tr>
+                    <tr><td>২</td><td>কর্মরত শিক্ষক সংখ্যা</td><td id="repWorking">০৬ জন</td></tr>
+                    <tr><td>৩</td><td>সকাল ০৯.০০ টায় উপস্থিত শিক্ষক</td><td id="repPresent">০০ জন</td></tr>
+                    <tr><td>৪</td><td>অনুমোদিত অনুপস্থিত (বৈধভাবে বিদ্যালয়ের বাইরে)</td><td id="repAbsent">০০ জন</td></tr>
+                    <tr><td></td><td class="sub-detail">ক) নৈমিত্তিক ছুটি থেকে থাকা শিক্ষক</td><td id="repLeaveCasual">০০ জন</td></tr>
+                    <tr><td></td><td class="sub-detail">খ) অনুমোদিত অন্যান্য ছুটি (মাতৃ, চিকিৎসা ইত্যাদি)</td><td id="repLeaveOther">০০ জন</td></tr>
+                    <tr><td></td><td class="sub-detail">গ) প্রমিশ্রণ, সাময়িক বরখাত বা অন্য ক্ষেত্রে সংযুক্ত</td><td id="repLeaveMisc">০০ জন</td></tr>
+                    <tr><td>৫</td><td>বিনা অনুমতিতে অনুপস্থিত শিক্ষক</td><td id="repUnauthorized">০০ জন</td></tr>
+                </tbody>
+            </table>
+
+            <div class="report-footer">
+                <strong>Created by:</strong> <span id="repHelper">NISHAT JAHAN NOURIN</span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-back" id="backBtn">◀ ফিরে যান</button>
+            <button class="btn-download" id="downloadBtn">⬇ Report Download</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // set default date
+            const dateInput = document.getElementById('dateInput');
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+            // DOM refs
+            const formPage = document.getElementById('formPage');
+            const reportPage = document.getElementById('reportPage');
+
+            // form inputs
+            const schoolName = document.getElementById('schoolName');
+            const approved = document.getElementById('approved');
+            const working = document.getElementById('working');
+            const present = document.getElementById('present');
+            const absent = document.getElementById('absent');
+            const leaveCasual = document.getElementById('leaveCasual');
+            const leaveOther = document.getElementById('leaveOther');
+            const leaveMisc = document.getElementById('leaveMisc');
+            const unauthorized = document.getElementById('unauthorized');
+
+            // report fields
+            const repSchoolName = document.getElementById('repSchoolName');
+            const repDate = document.getElementById('repDate');
+            const repApproved = document.getElementById('repApproved');
+            const repWorking = document.getElementById('repWorking');
+            const repPresent = document.getElementById('repPresent');
+            const repAbsent = document.getElementById('repAbsent');
+            const repLeaveCasual = document.getElementById('repLeaveCasual');
+            const repLeaveOther = document.getElementById('repLeaveOther');
+            const repLeaveMisc = document.getElementById('repLeaveMisc');
+            const repUnauthorized = document.getElementById('repUnauthorized');
+            const repHelper = document.getElementById('repHelper');
+
+            // helper: format number with leading zero (2 digits)
+            function pad(n) {
+                return String(n).padStart(2, '0');
+            }
+
+            // helper: convert number to "০৬ জন" format
+            function formatCount(val) {
+                const num = Number(val);
+                if (isNaN(num)) return '০০ জন';
+                const str = String(num).padStart(2, '0');
+                return str + ' জন';
+            }
+
+            // format date to DD/MM/YYYY
+            function formatDate(dateStr) {
+                if (!dateStr) return '২০/০৬/২০২৬';
+                const parts = dateStr.split('-');
+                if (parts.length !== 3) return '২০/০৬/২০২৬';
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            // update report and switch page
+            function generateReport() {
+                // read values
+                const name = schoolName.value.trim() || 'কোনো নাম পাওয়া যায়নি'; 
+                const dateVal = dateInput.value;
+                const formattedDate = formatDate(dateVal);
+
+                const approvedVal = Number(approved.value) || 0;
+                const workingVal = Number(working.value) || 0;
+                const presentVal = Number(present.value) || 0;
+                const absentVal = Number(absent.value) || 0;
+                const casualVal = Number(leaveCasual.value) || 0;
+                const otherVal = Number(leaveOther.value) || 0;
+                const miscVal = Number(leaveMisc.value) || 0;
+                const unauthorizedVal = Number(unauthorized.value) || 0;
+
+                // update report DOM
+                repSchoolName.textContent = name;
+                repDate.textContent = formattedDate;
+
+                repApproved.textContent = formatCount(approvedVal);
+                repWorking.textContent = formatCount(workingVal);
+                repPresent.textContent = formatCount(presentVal);
+                repAbsent.textContent = formatCount(absentVal);
+                repLeaveCasual.textContent = formatCount(casualVal);
+                repLeaveOther.textContent = formatCount(otherVal);
+                repLeaveMisc.textContent = formatCount(miscVal);
+                repUnauthorized.textContent = formatCount(unauthorizedVal);
+
+                // helper name (static but can be customized)
+                repHelper.textContent = 'NISHAT JAHAN NOURIN';
+            }
+
+            // show report page, hide form
+            function showReport() {
+                generateReport();
+                formPage.style.display = 'none';
+                reportPage.classList.add('active');
+            }
+
+            // back to form
+            function showForm() {
+                reportPage.classList.remove('active');
+                formPage.style.display = 'block';
+            }
+
+            // ---------- event listeners ----------
+            document.getElementById('submitBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showReport();
+            });
+
+            document.getElementById('backBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showForm();
+            });
+
+            // ---------- DOWNLOAD AS IMAGE (html2canvas) ----------
+            document.getElementById('downloadBtn').addEventListener('click', function() {
+                const reportContent = document.getElementById('reportContent');
+                // temporarily add a white background for better capture
+                html2canvas(reportContent, {
+                    scale: 1.8,
+                    backgroundColor: '#ffffff',
+                    allowTaint: false,
+                    useCORS: true,
+                    logging: false
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `শিক্ষক_উপস্থিতি_রিপোর্ট_${new Date().toISOString().slice(0,10)}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }).catch(err => {
+                    alert('ছবি তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                    console.warn(err);
+                });
+            });
+
+            // also allow Enter key on any input to submit
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(inp => {
+                inp.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        document.getElementById('submitBtn').click();
+                    }
+                });
+            });
+
+            // if user loads with report hidden, ensure form visible
+            window.addEventListener('load', function() {
+                formPage.style.display = 'block';
+                reportPage.classList.remove('active');
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
